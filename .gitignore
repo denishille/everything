@@ -1,5 +1,7 @@
 # Auswertung des eigenen Postfachs — gehört nicht in die Versionsverwaltung.
 bericht.md
 regeln.json
+posteingang.tsv
+plan.json
 __pycache__/
 .DS_Store

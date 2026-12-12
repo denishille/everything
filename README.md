@@ -79,11 +79,44 @@ schalten.
 Fehlende Zielordner werden gemeldet, nicht angelegt: wie deine Struktur
 aussieht, entscheidest du.
 
+## Gründlich aufräumen — jede Mail einzeln
+
+`aufraeumen.js` arbeitet mit einer Regel pro Absender. Bei hunderten
+verschiedenen Absendern bleibt damit zu viel liegen. Für einen gründlichen
+Durchgang gibt es drei Schritte, die jede Mail einzeln einordnen:
+
+```bash
+osascript -l JavaScript exportieren.js posteingang.tsv Gmx     # liest nur
+python3 sortieren.py posteingang.tsv                          # plant nur
+python3 sortieren.py posteingang.tsv --zeige Papierkorb       # Plan ansehen
+osascript -l JavaScript verschieben.js plan.json Gmx          # Trockenlauf
+osascript -l JavaScript verschieben.js plan.json Gmx --apply  # verschiebt
+```
+
+`sortieren.py` entscheidet in dieser Reihenfolge:
+
+1. **Menschen** — private Adressen, Antworten, Bewerbungen, Behörden. Jünger
+   als ein Jahr bleibt im Eingang, älter geht nach `Archivieren`. Mails von
+   Menschen landen nie im Papierkorb.
+2. **Papierkorb** — Werbung, Newsletter, Social Media, Musik-Dienste außer
+   Rechnungen und Lizenzen, Bewertungsbitten, Login-Codes älter als zwei
+   Wochen, Paketbenachrichtigungen älter als zwei Wochen, Phishing.
+3. **Themenordner** — `Reisen`, `Verträge`, `Gesundheit`, `Dev`,
+   `Bestellungen`.
+4. **Rest** — jünger als 90 Tage bleibt, älter geht nach `Archivieren`.
+
+Die Absenderlisten stehen oben in `sortieren.py` und lassen sich dort
+erweitern. Die Zielordner müssen im Konto existieren; „Papierkorb" findet
+den Papierkorb des Kontos unter jedem seiner Namen.
+
+Anders als `aufraeumen.js` legt `verschieben.js` Mails in den Papierkorb.
+Dort bleiben sie wiederherstellbar, bis der Papierkorb geleert wird.
+
 ## Was die Skripte nicht tun
 
-- **Nichts löschen.** Es wird ausschließlich verschoben. Kein Papierkorb, kein
-  Leeren, keine Regel, die etwas endgültig entfernt. Willst du wirklich etwas
-  loswerden, verschieb es erst in einen Ordner und lösch den bewusst von Hand.
+- **Nichts endgültig löschen.** Es wird ausschließlich verschoben, höchstens
+  in den Papierkorb. Geleert wird er nie, das bleibt eine bewusste Handlung
+  in Mail.
 - **Keine Mail-Inhalte irgendwohin senden.** Beide Skripte laufen offline; das
   Analyseskript stellt keine einzige Netzverbindung her.
 - **Keine Ordner anlegen**, siehe oben.
